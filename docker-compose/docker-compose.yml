@@ -34,22 +34,36 @@ services:
     links:
       - db:database
     environment:
-        ETHEREUM_JSONRPC_HTTP_URL: http://host.docker.internal:8545/
-        ETHEREUM_JSONRPC_TRACE_URL: http://host.docker.internal:8545/
-        ETHEREUM_JSONRPC_WS_URL: ws://host.docker.internal:8545/
-        CHAIN_ID: '1337'
+        ETHEREUM_JSONRPC_HTTP_URL: https://testnet.umbraline.com
+        ETHEREUM_JSONRPC_TRACE_URL: https://testnet.umbraline.com
+        ETHEREUM_JSONRPC_WS_URL: ws://104.248.181.73:8546/
+        CHAIN_ID: '5447'
+        INDEXER_DISABLE_PENDING_TRANSACTIONS_FETCHER: 'true'
+        # Performance optimizations
+        POOL_SIZE: '40'
+        POOL_SIZE_API: '5'
+        INDEXER_CATCHUP_BLOCKS_CONCURRENCY: '2'
+        INDEXER_CATCHUP_BLOCKS_BATCH_SIZE: '5'
+        INDEXER_INTERNAL_TRANSACTIONS_CONCURRENCY: '2'
+        INDEXER_COIN_BALANCES_CONCURRENCY: '2'
+        INDEXER_MEMORY_LIMIT: '1G'
+        TXS_STATS_DAYS_TO_COMPILE_AT_INIT: '1'
+        # Disable resource-heavy features for small chain
+        DISABLE_EXCHANGE_RATES: 'true'
+        DISABLE_STATS_CHARTS: 'true'
 
-  nft_media_handler:
-    depends_on:
-      - backend
-    extends:
-      file: ./services/nft_media_handler.yml
-      service: nft_media_handler
-    build:
-      context: ..
-      dockerfile: ./docker/Dockerfile
-      args:
-        RELEASE_VERSION: 9.0.2
+  # nft_media_handler disabled - missing NFT_MEDIA_HANDLER_NODES_MAP config
+  # nft_media_handler:
+  #   depends_on:
+  #     - backend
+  #   extends:
+  #     file: ./services/nft_media_handler.yml
+  #     service: nft_media_handler
+  #   build:
+  #     context: ..
+  #     dockerfile: ./docker/Dockerfile
+  #     args:
+  #       RELEASE_VERSION: 9.0.2
 
   visualizer:
     extends:
