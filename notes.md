@@ -1,5 +1,27 @@
 # Ghostchain Operations Notes
 
+## Current Configuration (Umbraline L1 Subnet)
+
+**Updated**: 2026-01-05
+
+| Setting | Value |
+|---------|-------|
+| Chain Type | L1 Subnet (3 validators) |
+| Chain ID | 47474 |
+| RPC URL | https://testnet-rpc.umbraline.com |
+| WebSocket | ws://67.205.183.100:8546/ |
+| Explorer | https://umbrascan.com |
+| Native Token | GHOST |
+
+### L1 Validators
+| Name | Public IP | Private IP |
+|------|-----------|------------|
+| ghostcoin-validator-1-nyc | 67.205.183.100 | 10.116.0.2 |
+| ghostcoin-validator-2-sfo | 64.227.108.123 | 10.124.0.2 |
+| ghostcoin-validator-3-ams | 167.99.32.200 | 10.110.0.2 |
+
+---
+
 ## Issue: Blockscout Explorer Stops Working After Genesis Redeployment
 
 **Date**: 2025-12-05
@@ -118,10 +140,12 @@ curl -s http://localhost:3847/health
 | Component | Location | Notes |
 |-----------|----------|-------|
 | Explorer (Blockscout) | 167.172.210.43 | Docker containers in /opt/blockscout/docker-compose |
-| L2 Geth Node | 104.248.181.73 | RPC: 8545, WS: 8546 |
+| L1 Validator 1 | 67.205.183.100 | NYC region, RPC: 8545, WS: 8546 |
+| L1 Validator 2 | 64.227.108.123 | SFO region |
+| L1 Validator 3 | 167.99.32.200 | AMS region |
 | Ghost-Signer | 167.172.210.43 | /opt/ghost-signer/signer-service.js (port 3847) |
 | Public URL | umbrascan.com | Proxied via nginx container |
-| L2 RPC (public) | testnet.umbraline.com | Points to 104.248.181.73:8545 |
+| L1 RPC (public) | testnet-rpc.umbraline.com | Points to validator nodes |
 
 ### Key Files
 
@@ -157,6 +181,67 @@ When redeploying genesis or making L2 changes:
 | 502 Bad Gateway | Backend not running or proxy stale | Check backend status + reload proxy |
 | `system_memory_high_watermark` | Erlang VM memory alarm | Usually benign, check actual system memory with `free -m` |
 | Backend keeps restarting | Usually config issues | Check logs: `docker logs backend --tail 100 2>&1 \| grep -E 'error\|SIGTERM'` |
+| Frontend shows "localhost" API errors | Frontend env has localhost URLs | Update `/opt/blockscout/docker-compose/envs/common-frontend.env` and recreate container |
+| Shows "ETH" instead of custom token | Missing COIN/currency settings | Update backend and frontend env files (see Native Token Branding section) |
+
+---
+
+## Issue: Frontend Configuration Reset After Genesis Restart
+
+**Date**: 2025-12-08
+**Symptoms**: Browser console shows `ERR_CONNECTION_REFUSED` to `localhost` URLs
+
+### Root Cause
+The frontend container's environment variables (`common-frontend.env`) were set to `localhost` instead of the public domain.
+
+### Solution
+Edit `/opt/blockscout/docker-compose/envs/common-frontend.env`:
+
+```env
+NEXT_PUBLIC_API_HOST=umbrascan.com
+NEXT_PUBLIC_API_PROTOCOL=https
+NEXT_PUBLIC_APP_HOST=umbrascan.com
+NEXT_PUBLIC_APP_PROTOCOL=https
+NEXT_PUBLIC_STATS_API_HOST=https://umbrascan.com:8080
+NEXT_PUBLIC_VISUALIZE_API_HOST=https://umbrascan.com:8081
+NEXT_PUBLIC_API_WEBSOCKET_PROTOCOL=wss
+```
+
+Then **force recreate** (not just restart) the container:
+```bash
+cd /opt/blockscout/docker-compose
+docker compose up -d --force-recreate frontend
+docker exec proxy nginx -s reload
+```
+
+**Note**: `docker compose restart` does NOT reload env files. You must use `--force-recreate`.
+
+---
+
+## Native Token Branding (Ghostcoin/GHOST)
+
+### Backend Settings (`/opt/blockscout/docker-compose/envs/common-blockscout.env`)
+```env
+COIN=GHOST
+COIN_NAME=Ghostcoin
+```
+
+### Frontend Settings (`/opt/blockscout/docker-compose/envs/common-frontend.env`)
+```env
+NEXT_PUBLIC_NETWORK_CURRENCY_NAME=Ghostcoin
+NEXT_PUBLIC_NETWORK_CURRENCY_SYMBOL=GHOST
+NEXT_PUBLIC_NETWORK_CURRENCY_DECIMALS=18
+NEXT_PUBLIC_NETWORK_NAME=Umbrascan Testnet
+NEXT_PUBLIC_NETWORK_SHORT_NAME=Umbra
+NEXT_PUBLIC_NETWORK_ID=5447
+```
+
+### Apply Changes
+```bash
+cd /opt/blockscout/docker-compose
+docker compose up -d --force-recreate frontend backend
+docker exec proxy nginx -s reload
+```
 
 ---
 
@@ -190,4 +275,4 @@ curl -s http://localhost:3847/health
 
 ---
 
-*Last updated: 2025-12-05*
+*Last updated: 2025-12-08*
