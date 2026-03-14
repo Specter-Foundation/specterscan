@@ -5,8 +5,8 @@
       <stop offset="100%" style="stop-color:#0099DD;stop-opacity:1" />
     </linearGradient>
   </defs>
-  <!-- Outer black U shape -->
+  <!-- Outer black shape -->
   <path d="M40 0 C18 0 0 18 0 40 L0 80 L16 80 L16 40 C16 27 27 16 40 16 C53 16 64 27 64 40 L64 80 L80 80 L80 40 C80 18 62 0 40 0 Z" fill="#1a1a1a"/>
-  <!-- Inner blue U shape -->
+  <!-- Inner blue shape -->
   <path d="M40 24 C31 24 24 31 24 40 L24 72 L56 72 L56 40 C56 31 49 24 40 24 Z" fill="url(#blueGradient)"/>
 </svg>

@@ -77,3 +77,6 @@ tasks_in_progress
 /temp
 
 openapi.yaml
+
+# Environment files with credentials
+.env

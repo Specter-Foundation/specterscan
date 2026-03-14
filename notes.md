@@ -1,16 +1,16 @@
-# Ghostchain Operations Notes
+# Specter Operations Notes
 
-## Current Configuration (Umbraline L1 Subnet)
+## Current Configuration (Specter Testnet)
 
-**Updated**: 2026-01-05
+**Updated**: 2026-03-14
 
 | Setting | Value |
 |---------|-------|
 | Chain Type | L1 Subnet (3 validators) |
-| Chain ID | 47474 |
-| RPC URL | https://testnet-rpc.umbraline.com |
+| Chain ID | 5446 |
+| RPC URL | https://testnet.specterchain.com |
 | WebSocket | ws://67.205.183.100:8546/ |
-| Explorer | https://umbrascan.com |
+| Explorer | https://specterscan.io |
 | Native Token | GHOST |
 
 ### L1 Validators
@@ -25,7 +25,7 @@
 ## Issue: Blockscout Explorer Stops Working After Genesis Redeployment
 
 **Date**: 2025-12-05
-**Affected System**: umbrascan.com (Blockscout explorer on droplet 167.172.210.43)
+**Affected System**: specterscan.io (Blockscout explorer on droplet 167.172.210.43)
 **Root Cause**: Database state mismatch after genesis redeployment + incorrect RPC configuration
 
 ---
@@ -56,8 +56,8 @@ ETHEREUM_JSONRPC_HTTP_URL: http://host.docker.internal:8545
 ETHEREUM_JSONRPC_TRACE_URL: http://host.docker.internal:8545
 
 # CORRECT - actual L2 endpoints
-ETHEREUM_JSONRPC_HTTP_URL: https://testnet.umbraline.com
-ETHEREUM_JSONRPC_TRACE_URL: https://testnet.umbraline.com
+ETHEREUM_JSONRPC_HTTP_URL: https://testnet.specterchain.com
+ETHEREUM_JSONRPC_TRACE_URL: https://testnet.specterchain.com
 ETHEREUM_JSONRPC_WS_URL: ws://104.248.181.73:8546/
 ```
 
@@ -65,7 +65,7 @@ ETHEREUM_JSONRPC_WS_URL: ws://104.248.181.73:8546/
 The realtime block fetcher requires WebSocket connection. This wasn't configured, causing blocks to not sync in realtime.
 
 #### 4. Pending Transaction Fetcher Not Disabled
-Geth doesn't support the `txpool_content` RPC method. The setting in `envs/umbraline.env` was being overridden by the `environment:` block in `docker-compose.yml`.
+Geth doesn't support the `txpool_content` RPC method. The setting in `envs/specter.env` was being overridden by the `environment:` block in `docker-compose.yml`.
 
 ---
 
@@ -96,10 +96,10 @@ Edit `/opt/blockscout/docker-compose/docker-compose.yml` backend service:
 backend:
     # ... other config ...
     environment:
-        ETHEREUM_JSONRPC_HTTP_URL: https://testnet.umbraline.com
-        ETHEREUM_JSONRPC_TRACE_URL: https://testnet.umbraline.com
+        ETHEREUM_JSONRPC_HTTP_URL: https://testnet.specterchain.com
+        ETHEREUM_JSONRPC_TRACE_URL: https://testnet.specterchain.com
         ETHEREUM_JSONRPC_WS_URL: ws://104.248.181.73:8546/
-        CHAIN_ID: '5447'
+        CHAIN_ID: '5446'
         INDEXER_DISABLE_PENDING_TRANSACTIONS_FETCHER: 'true'
 ```
 
@@ -126,7 +126,7 @@ docker exec proxy nginx -s reload
 docker exec db psql -U blockscout -d blockscout -c "SELECT COUNT(*) FROM blocks;"
 
 # Test API
-curl -s https://umbrascan.com/api/v2/main-page/indexing-status
+curl -s https://specterscan.io/api/v2/main-page/indexing-status
 
 # Verify ghost-signer still running
 ps aux | grep ghost-signer
@@ -144,15 +144,15 @@ curl -s http://localhost:3847/health
 | L1 Validator 2 | 64.227.108.123 | SFO region |
 | L1 Validator 3 | 167.99.32.200 | AMS region |
 | Ghost-Signer | 167.172.210.43 | /opt/ghost-signer/signer-service.js (port 3847) |
-| Public URL | umbrascan.com | Proxied via nginx container |
-| L1 RPC (public) | testnet-rpc.umbraline.com | Points to validator nodes |
+| Public URL | specterscan.io | Proxied via nginx container |
+| L1 RPC (public) | testnet.specterchain.com | Points to validator nodes |
 
 ### Key Files
 
 | File | Purpose |
 |------|---------|
 | `/opt/blockscout/docker-compose/docker-compose.yml` | Main compose file - **RPC URLs must be set here** |
-| `/opt/blockscout/docker-compose/envs/umbraline.env` | Environment vars (can be overridden by docker-compose.yml) |
+| `/opt/blockscout/docker-compose/envs/specter.env` | Environment vars (can be overridden by docker-compose.yml) |
 | `/opt/ghost-signer/.env` | Ghost-signer config (DO NOT MODIFY during explorer fixes) |
 
 ---
@@ -162,7 +162,7 @@ curl -s http://localhost:3847/health
 When redeploying genesis or making L2 changes:
 
 - [ ] **Before changes**: Note ghost-signer PID (`ps aux | grep ghost-signer`)
-- [ ] **After genesis redeploy**: Verify L2 is producing blocks (`cast block-number --rpc-url https://testnet.umbraline.com`)
+- [ ] **After genesis redeploy**: Verify L2 is producing blocks (`cast block-number --rpc-url https://testnet.specterchain.com`)
 - [ ] **Reset explorer database**: Full DROP/CREATE, not just TRUNCATE
 - [ ] **Verify docker-compose.yml**: RPC URLs point to actual L2 endpoints, not localhost/docker
 - [ ] **Check WebSocket URL**: Must be set for realtime block fetching
@@ -198,12 +198,12 @@ The frontend container's environment variables (`common-frontend.env`) were set 
 Edit `/opt/blockscout/docker-compose/envs/common-frontend.env`:
 
 ```env
-NEXT_PUBLIC_API_HOST=umbrascan.com
+NEXT_PUBLIC_API_HOST=specterscan.io
 NEXT_PUBLIC_API_PROTOCOL=https
-NEXT_PUBLIC_APP_HOST=umbrascan.com
+NEXT_PUBLIC_APP_HOST=specterscan.io
 NEXT_PUBLIC_APP_PROTOCOL=https
-NEXT_PUBLIC_STATS_API_HOST=https://umbrascan.com:8080
-NEXT_PUBLIC_VISUALIZE_API_HOST=https://umbrascan.com:8081
+NEXT_PUBLIC_STATS_API_HOST=https://specterscan.io:8080
+NEXT_PUBLIC_VISUALIZE_API_HOST=https://specterscan.io:8081
 NEXT_PUBLIC_API_WEBSOCKET_PROTOCOL=wss
 ```
 
@@ -231,9 +231,9 @@ COIN_NAME=Ghostcoin
 NEXT_PUBLIC_NETWORK_CURRENCY_NAME=Ghostcoin
 NEXT_PUBLIC_NETWORK_CURRENCY_SYMBOL=GHOST
 NEXT_PUBLIC_NETWORK_CURRENCY_DECIMALS=18
-NEXT_PUBLIC_NETWORK_NAME=Umbrascan Testnet
-NEXT_PUBLIC_NETWORK_SHORT_NAME=Umbra
-NEXT_PUBLIC_NETWORK_ID=5447
+NEXT_PUBLIC_NETWORK_NAME=Specter Testnet
+NEXT_PUBLIC_NETWORK_SHORT_NAME=Specter
+NEXT_PUBLIC_NETWORK_ID=5446
 ```
 
 ### Apply Changes
@@ -264,7 +264,7 @@ docker exec db psql -U blockscout -d blockscout -c "SELECT MAX(number) FROM bloc
 docker exec proxy curl -s http://backend:4000/api/v2/main-page/indexing-status
 
 # Check L2 block number
-cast block-number --rpc-url https://testnet.umbraline.com
+cast block-number --rpc-url https://testnet.specterchain.com
 
 # View backend logs
 docker logs backend --tail 100 -f
@@ -275,4 +275,4 @@ curl -s http://localhost:3847/health
 
 ---
 
-*Last updated: 2025-12-08*
+*Last updated: 2026-03-14*

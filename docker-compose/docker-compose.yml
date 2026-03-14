@@ -34,10 +34,10 @@ services:
     links:
       - db:database
     environment:
-        ETHEREUM_JSONRPC_HTTP_URL: https://testnet-rpc.umbraline.com
-        ETHEREUM_JSONRPC_TRACE_URL: https://testnet-rpc.umbraline.com
+        ETHEREUM_JSONRPC_HTTP_URL: https://testnet.specterchain.com
+        ETHEREUM_JSONRPC_TRACE_URL: https://testnet.specterchain.com
         ETHEREUM_JSONRPC_WS_URL: ws://67.205.183.100:8546/
-        CHAIN_ID: '47474'
+        CHAIN_ID: '5446'
         INDEXER_DISABLE_PENDING_TRANSACTIONS_FETCHER: 'true'
         INDEXER_DISABLE_INTERNAL_TRANSACTIONS_FETCHER: 'true'
         # Performance optimizations

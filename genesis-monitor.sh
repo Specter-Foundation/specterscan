@@ -3,7 +3,7 @@
 # Detects chain resets and automatically clears stale DB data
 
 LOG_FILE="/var/log/genesis-monitor.log"
-RPC_URL="https://testnet.umbraline.com"
+RPC_URL="https://testnet.specterchain.com"
 
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "$LOG_FILE"

@@ -9,4 +9,4 @@ services:
     container_name: 'frontend'
     env_file:
       - ../envs/common-frontend.env
-      - ../envs/umbraline-frontend.env
+      - ../envs/specter-frontend.env
